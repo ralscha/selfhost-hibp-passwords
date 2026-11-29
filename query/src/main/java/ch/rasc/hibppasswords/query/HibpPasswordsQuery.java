@@ -289,6 +289,16 @@ public final class HibpPasswordsQuery {
 		return HEX_FORMAT.parseHex(s);
 	}
 
+	public static java.util.Optional<java.time.Instant> lastSuccessfulImport(Environment environment) {
+		return environment.computeInReadonlyTransaction(txn -> {
+			if (!environment.storeExists("import-metadata", txn)) {return java.util.Optional.empty();}
+			var metadata = environment.openStore("import-metadata", StoreConfig.USE_EXISTING, txn);
+			var value = metadata.get(txn, jetbrains.exodus.bindings.StringBinding.stringToEntry("completed-at"));
+			return value == null ? java.util.Optional.empty() : java.util.Optional.of(
+					java.time.Instant.parse(jetbrains.exodus.bindings.StringBinding.entryToString(value)));
+		});
+	}
+
 	public static Function<RangeQueryResult, String> stringResultMapper() {
 		return RangeQueryResult::toString;
 	}

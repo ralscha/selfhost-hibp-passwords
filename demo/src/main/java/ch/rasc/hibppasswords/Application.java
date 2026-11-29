@@ -40,6 +40,12 @@ public class Application {
 		this.environment.close();
 	}
 
+	@GetMapping(path = "/last-import", produces = "text/plain")
+	public ResponseEntity<String> lastImport() {
+		return HibpPasswordsQuery.lastSuccessfulImport(this.environment)
+				.map(at -> ResponseEntity.ok(at.toString())).orElseGet(() -> ResponseEntity.noContent().build());
+	}
+
 	@GetMapping(path = "/range/{first5HashChars}", produces = "text/plain")
 	public String range(@PathVariable("first5HashChars") String first5HashChars) {
 		return HibpPasswordsQuery.haveIBeenPwnedRange(this.environment, first5HashChars)

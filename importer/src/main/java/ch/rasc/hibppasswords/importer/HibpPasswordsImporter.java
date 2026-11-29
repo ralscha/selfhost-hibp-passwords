@@ -167,6 +167,9 @@ public final class HibpPasswordsImporter {
 					try {
 						long count = importFiles(environment, transaction, hashFiles, out,
 								flushInterval);
+						var metadata = environment.openStore("import-metadata", StoreConfig.WITHOUT_DUPLICATES, transaction);
+						metadata.put(transaction, jetbrains.exodus.bindings.StringBinding.stringToEntry("completed-at"),
+								jetbrains.exodus.bindings.StringBinding.stringToEntry(java.time.Instant.now().toString()));
 						environment.removeStore("import-in-progress", transaction);
 						return count;
 					}
